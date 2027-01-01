@@ -1,0 +1,9 @@
+# quality/: scoring and reviewing clips with a fine-tuned model (GPU)
+-r requirements.txt
+torch>=2.14
+unsloth>=2026.12.9
+transformers>=5.18
+trl>=1.19
+jiwer>=4.0
+regex>=2026.12
+matplotlib>=3.11

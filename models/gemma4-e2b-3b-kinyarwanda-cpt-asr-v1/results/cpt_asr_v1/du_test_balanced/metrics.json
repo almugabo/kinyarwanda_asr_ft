@@ -1,0 +1,105 @@
+{
+  "n": 1342,
+  "wer_raw": 0.15782626372137146,
+  "cer_raw": 0.03489793690645126,
+  "wer_norm": 0.08648194794290512,
+  "cer_norm": 0.0243457270953578,
+  "punct_precision": 0.7600114416475973,
+  "punct_recall": 0.6163303177916957,
+  "punct_f1": 0.6806711925195338,
+  "case_err": 0.01166759035090278,
+  "set": "du_test_balanced",
+  "audio_hours": 7.303638140095605,
+  "rtf": 0.005055220977235237,
+  "loops_or_runaway": 0,
+  "by_domain": {
+    "Agriculture": {
+      "n": 297,
+      "wer_raw": 0.1817,
+      "wer_norm": 0.0989,
+      "cer_norm": 0.0284,
+      "punct_f1": 0.6591
+    },
+    "Education": {
+      "n": 146,
+      "wer_raw": 0.1516,
+      "wer_norm": 0.0758,
+      "cer_norm": 0.0193,
+      "punct_f1": 0.6858
+    },
+    "Financial Services": {
+      "n": 300,
+      "wer_raw": 0.1954,
+      "wer_norm": 0.1215,
+      "cer_norm": 0.0373,
+      "punct_f1": 0.657
+    },
+    "Government Services": {
+      "n": 299,
+      "wer_raw": 0.145,
+      "wer_norm": 0.0789,
+      "cer_norm": 0.0204,
+      "punct_f1": 0.6958
+    },
+    "Health": {
+      "n": 300,
+      "wer_raw": 0.1125,
+      "wer_norm": 0.0516,
+      "cer_norm": 0.0136,
+      "punct_f1": 0.7093
+    }
+  },
+  "by_gender": {
+    "Female": {
+      "n": 503,
+      "wer_raw": 0.1826,
+      "wer_norm": 0.1032,
+      "cer_norm": 0.0315,
+      "punct_f1": 0.6581
+    },
+    "Male": {
+      "n": 837,
+      "wer_raw": 0.1433,
+      "wer_norm": 0.0768,
+      "cer_norm": 0.0202,
+      "punct_f1": 0.6949
+    },
+    "N/A": {
+      "n": 2,
+      "wer_raw": 0.1702,
+      "wer_norm": 0.0851,
+      "cer_norm": 0.0084,
+      "punct_f1": 0.7273
+    }
+  },
+  "by_age": {
+    "18-24": {
+      "n": 684,
+      "wer_raw": 0.1434,
+      "wer_norm": 0.0747,
+      "cer_norm": 0.0205,
+      "punct_f1": 0.6842
+    },
+    "25-35": {
+      "n": 498,
+      "wer_raw": 0.1565,
+      "wer_norm": 0.0869,
+      "cer_norm": 0.0236,
+      "punct_f1": 0.6908
+    },
+    "36-49": {
+      "n": 129,
+      "wer_raw": 0.251,
+      "wer_norm": 0.1569,
+      "cer_norm": 0.0518,
+      "punct_f1": 0.6196
+    },
+    "50+": {
+      "n": 31,
+      "wer_raw": 0.1402,
+      "wer_norm": 0.0713,
+      "cer_norm": 0.015,
+      "punct_f1": 0.7086
+    }
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "n": 2000,
+  "wer_raw": 0.24864345466877685,
+  "cer_raw": 0.09165001494721274,
+  "wer_norm": 0.2051890791928099,
+  "cer_norm": 0.08353058628407645,
+  "punct_precision": 0.8969505783385909,
+  "punct_recall": 0.8620515411824153,
+  "punct_f1": 0.8791548569956197,
+  "case_err": 0.013391316352591979,
+  "set": "cv_test",
+  "audio_hours": 3.22453666528066,
+  "rtf": 0.0035382789178084024,
+  "loops_or_runaway": 0,
+  "by_domain": {
+    "-": {
+      "n": 2000,
+      "wer_raw": 0.2486,
+      "wer_norm": 0.2052,
+      "cer_norm": 0.0835,
+      "punct_f1": 0.8792
+    }
+  },
+  "by_gender": {
+    "-": {
+      "n": 760,
+      "wer_raw": 0.3141,
+      "wer_norm": 0.2704,
+      "cer_norm": 0.1215,
+      "punct_f1": 0.8643
+    },
+    "female_feminine": {
+      "n": 380,
+      "wer_raw": 0.182,
+      "wer_norm": 0.1419,
+      "cer_norm": 0.0492,
+      "punct_f1": 0.8959
+    },
+    "male_masculine": {
+      "n": 860,
+      "wer_raw": 0.2197,
+      "wer_norm": 0.175,
+      "cer_norm": 0.0644,
+      "punct_f1": 0.8828
+    }
+  },
+  "by_age": {
+    "-": {
+      "n": 732,
+      "wer_raw": 0.3093,
+      "wer_norm": 0.2647,
+      "cer_norm": 0.1188,
+      "punct_f1": 0.8636
+    },
+    "fifties": {
+      "n": 5,
+      "wer_raw": 0.12,
+      "wer_norm": 0.0816,
+      "cer_norm": 0.0202,
+      "punct_f1": 0.9091
+    },
+    "fourties": {
+      "n": 1,
+      "wer_raw": 0.0769,
+      "wer_norm": 0.0769,
+      "cer_norm": 0.0538,
+      "punct_f1": 1.0
+    },
+    "teens": {
+      "n": 169,
+      "wer_raw": 0.2811,
+      "wer_norm": 0.2293,
+      "cer_norm": 0.0892,
+      "punct_f1": 0.8762
+    },
+    "thirties": {
+      "n": 77,
+      "wer_raw": 0.1561,
+      "wer_norm": 0.1176,
+      "cer_norm": 0.0395,
+      "punct_f1": 0.9114
+    },
+    "twenties": {
+      "n": 1016,
+      "wer_raw": 0.2074,
+      "wer_norm": 0.1658,
+      "cer_norm": 0.0605,
+      "punct_f1": 0.8863
+    }
+  }
+}

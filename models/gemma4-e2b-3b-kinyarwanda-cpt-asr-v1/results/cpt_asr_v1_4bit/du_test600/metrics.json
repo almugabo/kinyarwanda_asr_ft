@@ -1,0 +1,84 @@
+{
+  "n": 599,
+  "wer_raw": 0.14689128590473882,
+  "cer_raw": 0.031128911464947413,
+  "wer_norm": 0.07676926805622879,
+  "cer_norm": 0.02078365129835718,
+  "punct_precision": 0.7517284726587052,
+  "punct_recall": 0.6268343815513627,
+  "punct_f1": 0.6836238925407259,
+  "case_err": 0.010173005896455646,
+  "set": "du_test600",
+  "audio_hours": 3.2332558602756922,
+  "rtf": 0.005003641956048625,
+  "loops_or_runaway": 0,
+  "by_domain": {
+    "Financial Services": {
+      "n": 346,
+      "wer_raw": 0.1632,
+      "wer_norm": 0.0911,
+      "cer_norm": 0.0258,
+      "punct_f1": 0.6838
+    },
+    "Government Services": {
+      "n": 1,
+      "wer_raw": 0.037,
+      "wer_norm": 0.0,
+      "cer_norm": 0.0,
+      "punct_f1": 0.8
+    },
+    "Health": {
+      "n": 252,
+      "wer_raw": 0.1241,
+      "wer_norm": 0.0567,
+      "cer_norm": 0.0137,
+      "punct_f1": 0.683
+    }
+  },
+  "by_gender": {
+    "Female": {
+      "n": 204,
+      "wer_raw": 0.1414,
+      "wer_norm": 0.071,
+      "cer_norm": 0.0203,
+      "punct_f1": 0.6872
+    },
+    "Male": {
+      "n": 395,
+      "wer_raw": 0.1497,
+      "wer_norm": 0.0797,
+      "cer_norm": 0.0211,
+      "punct_f1": 0.6817
+    }
+  },
+  "by_age": {
+    "18-24": {
+      "n": 340,
+      "wer_raw": 0.1461,
+      "wer_norm": 0.0743,
+      "cer_norm": 0.0193,
+      "punct_f1": 0.6745
+    },
+    "25-35": {
+      "n": 192,
+      "wer_raw": 0.1396,
+      "wer_norm": 0.0754,
+      "cer_norm": 0.0215,
+      "punct_f1": 0.7035
+    },
+    "36-49": {
+      "n": 47,
+      "wer_raw": 0.1778,
+      "wer_norm": 0.0936,
+      "cer_norm": 0.0212,
+      "punct_f1": 0.6557
+    },
+    "50+": {
+      "n": 20,
+      "wer_raw": 0.1601,
+      "wer_norm": 0.0949,
+      "cer_norm": 0.0412,
+      "punct_f1": 0.7368
+    }
+  }
+}

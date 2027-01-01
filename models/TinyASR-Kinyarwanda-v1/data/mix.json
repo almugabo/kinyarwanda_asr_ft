@@ -1,0 +1,4 @@
+{
+  "data/cuts/train_du.jsonl.gz": 0.6,
+  "data/cuts/train_cv.jsonl.gz": 0.4
+}

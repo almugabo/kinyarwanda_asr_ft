@@ -1,0 +1,28 @@
+diff --git a/icefall/checkpoint.py b/icefall/checkpoint.py
+index 8d030cc..233dd73 100644
+--- a/icefall/checkpoint.py
++++ b/icefall/checkpoint.py
+@@ -39,6 +39,14 @@ from torch.optim import Optimizer
+ LRSchedulerType = object
+ 
+ 
++def _sampler_state(sampler):
++    """None when lhotse 2.x cannot serialise a lazy sampler (training does not need it to continue)."""
++    try:
++        return sampler.state_dict() if sampler is not None else None
++    except RuntimeError:
++        return None
++
++
+ def save_checkpoint(
+     filename: Path,
+     model: Union[nn.Module, DDP],
+@@ -85,7 +93,7 @@ def save_checkpoint(
+         "optimizer": optimizer.state_dict() if optimizer is not None else None,
+         "scheduler": scheduler.state_dict() if scheduler is not None else None,
+         "grad_scaler": scaler.state_dict() if scaler is not None else None,
+-        "sampler": sampler.state_dict() if sampler is not None else None,
++        "sampler": _sampler_state(sampler),
+     }
+ 
+     if model_avg is not None:

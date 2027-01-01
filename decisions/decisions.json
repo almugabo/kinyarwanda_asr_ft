@@ -1,0 +1,6 @@
+{
+  "drop_by_score": {
+    "du": {"score": "loss_iter03", "top_fraction": 0.02, "decided": "2026-12-18"},
+    "cv": {"score": "loss_iter03", "top_fraction": 0.05, "decided": "2026-12-18"}
+  }
+}

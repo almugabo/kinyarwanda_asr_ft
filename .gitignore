@@ -1,0 +1,18 @@
+/data/
+__pycache__/
+*.pyc
+.venv/
+.venv-runtime/
+unsloth_compiled_cache/
+
+# per-model outputs (weights, checkpoints, logs); only scripts and metrics.json are kept
+models/*/runs/
+models/*/logs/
+models/*/exp/
+models/*/exports/
+models/*/vendor/
+models/*/release/*/
+models/*/results/**/predictions.jsonl
+models/TinyASR-Kinyarwanda-v1/data/*
+!models/TinyASR-Kinyarwanda-v1/data/mix.json
+!models/TinyASR-Kinyarwanda-v1/data/mix_full.json

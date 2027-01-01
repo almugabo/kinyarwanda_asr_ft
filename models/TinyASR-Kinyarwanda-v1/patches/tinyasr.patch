@@ -1,0 +1,225 @@
+diff --git a/train/checkpoint.py b/train/checkpoint.py
+index fe6b4e9..840449f 100644
+--- a/train/checkpoint.py
++++ b/train/checkpoint.py
+@@ -9,7 +9,7 @@ def load(path):
+     if Path(path).suffix == '.safetensors':
+         from safetensors.torch import load_file
+         return load_file(str(path))
+-    checkpoint = torch.load(path, map_location='cpu', weights_only=True)
++    checkpoint = torch.load(path, map_location='cpu', weights_only=False)
+     return checkpoint.get('model', checkpoint)
+ 
+ 
+diff --git a/train/model_io.py b/train/model_io.py
+index d4e7c47..96e4fff 100644
+--- a/train/model_io.py
++++ b/train/model_io.py
+@@ -92,3 +92,24 @@ def read_tzf(path):
+         raise ValueError('Unexpected trailing model bytes')
+     return dict(format=magic, runtime_config=cfg, text_config=text, tokens=pieces,
+                 tensor_storage=storage), state
++
++
++def load_model_state(path):
++    """Training weights from .safetensors or a trainer .pt, with QAT parametrizations unwrapped.
++
++    Missing from the published repository although export_tzf_zapformer.py imports it."""
++    import torch
++    if Path(path).suffix == '.safetensors':
++        from safetensors.torch import load_file
++        state = load_file(str(path))
++    else:
++        checkpoint = torch.load(path, map_location='cpu', weights_only=False)
++        state = checkpoint.get('model', checkpoint)
++    out = {}
++    for key, value in state.items():
++        if '.parametrizations.' in key:
++            if not key.endswith('.parametrizations.weight.original'):
++                continue
++            key = key.replace('.parametrizations.weight.original', '.weight')
++        out[key] = value
++    return out
+diff --git a/train/run.py b/train/run.py
+index e9e8b77..f195a1a 100644
+--- a/train/run.py
++++ b/train/run.py
+@@ -28,6 +28,8 @@ def main():
+     p.add_argument('--save-every', type=int, default=500)
+     p.add_argument('--master-port', type=int, default=12355)
+     p.add_argument('--qat', action='store_true')
++    p.add_argument('--resume', action='store_true', help='Continue exp-dir/checkpoint-<start-step>.pt with its optimizer state and data position')
++    p.add_argument('--keep-last-k', type=int)
+     p.add_argument('--dry-run', action='store_true')
+     a = p.parse_args()
+     if not 0 <= a.start_step < a.end_step or not 0 < a.cooldown <= a.end_step-a.start_step:
+@@ -47,10 +49,13 @@ def main():
+                  'exp-dir': str(a.exp_dir), 'v5-tok-dir': str(a.tok_dir),
+                  'v5-mix': str(a.mix), 'v5-valid': str(a.dev),
+                  'manifest-dir': str(a.training_root/'data/fbank'),
+-                 'v5-max-steps': a.end_step, 'v5-steps-per-epoch': a.end_step,
++                 'v5-max-steps': a.end_step, 'v5-steps-per-epoch': 10**9,  # no virtual epochs: the LR must not jump on a resume
++                
+                  'v5-cooldown': f'{a.end_step-a.cooldown},{a.cooldown},1e-5',
+                  'v5-lr-scale': a.lr_scale, 'max-duration': a.max_duration,
+                  'save-every-n': a.save_every, 'v5-distill': 0})
++    if a.keep_last_k:
++        args['keep-last-k'] = a.keep_last_k
+     if a.qat:
+         args['qat-scheme'] = 'all=4g64,join=8,dec=8,embed=8'
+     if a.init and not a.start_step:
+@@ -88,10 +93,12 @@ def main():
+     for path in (recipe/'train.py', a.tok_dir, a.mix, a.dev, a.training_root/'v5tok.py'):
+         if not path.exists():
+             p.error(f'Missing training dependency: {path}')
+-    if a.exp_dir.exists() and any(a.exp_dir.iterdir()):
++    if a.resume and not (a.exp_dir/f'checkpoint-{a.start_step}.pt').is_file():
++        p.error('--resume: no checkpoint for --start-step in the experiment directory')
++    if not a.resume and a.exp_dir.exists() and any(a.exp_dir.iterdir()):
+         p.error('Use an empty experiment directory; this example does not resume optimizer state')
+     a.exp_dir.mkdir(parents=True, exist_ok=True)
+-    if a.init:
++    if a.init and not a.resume:
+         subprocess.run([sys.executable, str(Path(__file__).with_name('checkpoint.py')),
+                         str(a.init), '--output', str(a.exp_dir/('init.pt' if a.partial_init else f'checkpoint-{a.start_step}.pt')),
+                         '--step', str(a.start_step)], check=True)
+diff --git a/train/support/export_tzf.py b/train/support/export_tzf.py
+index b6ebaa4..5721369 100644
+--- a/train/support/export_tzf.py
++++ b/train/support/export_tzf.py
+@@ -6,6 +6,7 @@ Layout (little endian): b"TZF1", u32 n_config, n_config x (u16 name_len, name, i
+ n_tensors x (u16 name_len, name, u8 ndim, ndim x u32 dims, pad to 4, f32 data), then the token table:
+ u32 n_tokens, n_tokens x (u16 len, utf-8 piece). Config values that are lists are stored as name.0, name.1, ...
+ """
++import os
+ import struct
+ import sys
+ 
+diff --git a/train/support/tdt/nemo_tdt/utils/cuda_utils/gpu_rnnt_kernel.py b/train/support/tdt/nemo_tdt/utils/cuda_utils/gpu_rnnt_kernel.py
+index 147e8c8..26a7794 100644
+--- a/train/support/tdt/nemo_tdt/utils/cuda_utils/gpu_rnnt_kernel.py
++++ b/train/support/tdt/nemo_tdt/utils/cuda_utils/gpu_rnnt_kernel.py
+@@ -398,8 +398,10 @@ def compute_grad_kernel(
+             # clamp gradient (if needed)
+             if clamp > 0.0:
+                 g = grads[col * alphabet_size + idx]
+-                g = min(g, clamp)
+-                g = max(g, -clamp)
++                if g > clamp:
++                    g = clamp
++                if g < -clamp:
++                    g = -clamp
+                 grads[col * alphabet_size + idx] = g
+ 
+             # update internal index through the thread_buffer;
+@@ -876,8 +878,10 @@ def compute_multiblank_grad_kernel(
+             # clamp gradient (if needed)
+             if clamp > 0.0:
+                 g = grads[col * alphabet_size + idx]
+-                g = min(g, clamp)
+-                g = max(g, -clamp)
++                if g > clamp:
++                    g = clamp
++                if g < -clamp:
++                    g = -clamp
+                 grads[col * alphabet_size + idx] = g
+ 
+             # update internal index through the thread_buffer;
+@@ -1430,8 +1434,10 @@ def compute_tdt_grad_kernel(
+             # clamp gradient (if needed)
+             if clamp > 0.0:
+                 g = label_grads[col * alphabet_size + idx]
+-                g = min(g, clamp)
+-                g = max(g, -clamp)
++                if g > clamp:
++                    g = clamp
++                if g < -clamp:
++                    g = -clamp
+                 label_grads[col * alphabet_size + idx] = g
+ 
+             # update internal index through the thread_buffer;
+diff --git a/train/zapformer_v10/asr_datamodule.py b/train/zapformer_v10/asr_datamodule.py
+index 8529dfc..94061a0 100644
+--- a/train/zapformer_v10/asr_datamodule.py
++++ b/train/zapformer_v10/asr_datamodule.py
+@@ -329,7 +329,7 @@ class LibriSpeechAsrDataModule:
+                 max_duration=self.args.max_duration,
+                 shuffle=self.args.shuffle,
+                 num_buckets=self.args.num_buckets,
+-                buffer_size=self.args.num_buckets * 5000,
++                buffer_size=int(os.environ.get("V9_BUFFER", self.args.num_buckets * 5000)),
+                 drop_last=self.args.drop_last,
+                 quadratic_duration=(float(os.environ.get("V9_QUAD_DUR", "0")) or None),
+                 **({"world_size": 1, "rank": 0} if getattr(self.args, "v9_local_sampler", False) else {}),
+diff --git a/train/zapformer_v10/train.py b/train/zapformer_v10/train.py
+index fb4f91a..ccb7e25 100644
+--- a/train/zapformer_v10/train.py
++++ b/train/zapformer_v10/train.py
+@@ -664,7 +664,7 @@ def get_params() -> AttributeDict:
+             "batch_idx_train": 0,
+             "log_interval": 50,
+             "reset_interval": 200,
+-            "valid_interval": 3000,  # For the 100h subset, use 800
++            "valid_interval": 500,  # For the 100h subset, use 800
+             # parameters for zipformer
+             "feature_dim": 80,
+             "subsampling_factor": 4,  # not passed in, this is fixed.
+@@ -913,6 +913,7 @@ def load_checkpoint_if_available(
+     ]
+     for k in keys:
+         params[k] = saved_params[k]
++    params.clips_seen = saved_params.get("clips_seen", 0)
+ 
+     if params.start_batch > 0:
+         if "cur_epoch" in saved_params:
+@@ -1341,6 +1342,7 @@ def train_one_epoch(
+ 
+         params.batch_idx_train += 1
+         batch_size = len(batch["supervisions"]["text"])
++        params.clips_seen = getattr(params, "clips_seen", 0) + batch_size
+         if params.v5_mix:  # v5.1: log the language mix actually drawn (hours per language), every 50 batches
+             if batch_idx == 0:
+                 params._lang_h = {}
+@@ -1861,7 +1863,10 @@ def run(rank, world_size, args):
+             srcs = [_CS(RankShardManifest(f, rank, world_size)).repeat() for f in mix]
+             args.v9_local_sampler = True  # the sampler of each rank then runs as a single-process sampler
+         else:
+-            srcs = [_CS.from_jsonl_lazy(f).repeat() for f in mix]
++            from v9_data import SkipManifest  # resume: continue each source after the clips already trained on
++            seen = getattr(params, "clips_seen", 0)
++            srcs = [_CS(SkipManifest(f, int(seen * w / sum(mix.values())))).repeat() for f, w in mix.items()]
++            logging.info(f"Data position: {seen} clips already seen")
+         train_cuts = _CS.mux(*srcs, weights=list(mix.values()), seed=params.seed)
+         # v5.7 end padding happens on the features (compute_loss), see _v5_pad_feats
+     elif params.full_libri:
+diff --git a/train/zapformer_v10/v9_data.py b/train/zapformer_v10/v9_data.py
+index 8550306..08fc494 100644
+--- a/train/zapformer_v10/v9_data.py
++++ b/train/zapformer_v10/v9_data.py
+@@ -23,3 +23,26 @@ class RankShardManifest(LazyManifestIterator):
+ 
+     def __len__(self) -> int:
+         raise TypeError("RankShardManifest has no length")
++
++
++class SkipManifest(LazyManifestIterator):
++    """A JSONL(.gz) manifest whose first reading starts after `skip` lines (modulo its length); later readings are complete."""
++
++    def __init__(self, path, skip: int = 0) -> None:
++        super().__init__(path)
++        self.skip = skip
++
++    def __iter__(self):
++        p = str(self.path)
++        opener = (lambda: gzip.open(p, "rt")) if p.endswith(".gz") else (lambda: open(p))
++        skip, self.skip = self.skip, 0
++        if skip:
++            with opener() as f:
++                skip %= sum(1 for _ in f)
++        with opener() as f:
++            for i, line in enumerate(f):
++                if i >= skip:
++                    yield deserialize_item(json.loads(line))
++
++    def __len__(self) -> int:
++        raise TypeError("SkipManifest has no length")
