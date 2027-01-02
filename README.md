@@ -21,6 +21,7 @@ Each folder holds the training, evaluation and upload scripts for one released m
 | [`gemma-4-E2B-kinyarwanda-asr`](https://huggingface.co/almugabo/gemma-4-E2B-kinyarwanda-asr) | full fine-tune of Gemma 4 E2B | 0.093 | 0.241 |
 | [`gemma4-e2b-3b-kinyarwanda-cpt-asr-v1`](https://huggingface.co/almugabo/gemma4-e2b-3b-kinyarwanda-cpt-asr-v1) | same recipe, starting from the Kinyarwanda-CPT base ([kinyarwanda_llm_ft](https://github.com/almugabo/kinyarwanda_llm_ft)) | 0.087 | 0.205 |
 | [`TinyASR-Kinyarwanda-v1`](https://huggingface.co/almugabo/TinyASR-Kinyarwanda-v1) | 66M-parameter INT4 TinyASR, runs on CPU | 0.081 | 0.248 |
+| [`TinyASR-Kinyarwanda-v2`](https://huggingface.co/almugabo/TinyASR-Kinyarwanda-v2) | 64M-parameter INT4 TinyASR with native `rw` BPE tokenizer (1,056 vocab), warm-started from `v1` | **0.078** | **0.228** |
 
 DU = `du_test_balanced` (1,342 clips), CV = `cv_test` (2,000 clips); the clip ids are in
 `dataset/splits/test_scored_ids.json` and all scores come from `quality/metrics.py` (same file as each model's `metrics.py`).

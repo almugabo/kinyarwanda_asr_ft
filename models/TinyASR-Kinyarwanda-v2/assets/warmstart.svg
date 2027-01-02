@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 390" width="1120" height="390" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-grn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#34d399"/>
+    </marker>
+  </defs>
+
+  <!-- Background -->
+  <rect x="0" y="0" width="1120" height="390" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+
+  <!-- Title -->
+  <text x="36" y="40" fill="#f8fafc" font-size="18.5" font-weight="700">Vocabulary Redesign &amp; Surgical Warm-Start (v1 → v2)</text>
+  <text x="36" y="62" fill="#94a3b8" font-size="12.5">Keep v1's trained Kinyarwanda audio encoder intact, drop the unused Romanian slot, and replace Albanian BPE with native Kinyarwanda BPE.</text>
+
+  <!-- Section A: Vocab strip -->
+  <text x="36" y="96" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.1">1. TOKEN VOCABULARY TABLE</text>
+
+  <!-- v1 strip -->
+  <text x="36" y="128" fill="#cbd5e1" font-size="12.5" font-weight="600">v1 (2,080 tokens)</text>
+  <rect x="190" y="108" width="90" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="235" y="128" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">0..31 shared</text>
+
+  <rect x="284" y="108" width="380" height="32" rx="6" fill="#3b1d2a" stroke="#f43f5e" stroke-width="1.3" stroke-dasharray="5,3"/>
+  <text x="474" y="128" text-anchor="middle" fill="#fda4af" font-size="11.5" font-weight="600">32..1055 Romanian "ro" (unused / dead slot)</text>
+
+  <rect x="668" y="108" width="416" height="32" rx="6" fill="#3b2f13" stroke="#fbbf24" stroke-width="1.3"/>
+  <text x="876" y="128" text-anchor="middle" fill="#fde68a" font-size="11.5" font-weight="600">1056..2079 Albanian "sq" (~4.38 pcs/word)</text>
+
+  <!-- v2 strip -->
+  <text x="36" y="176" fill="#f8fafc" font-size="12.5" font-weight="700">v2 (1,056 tokens)</text>
+  <rect x="190" y="156" width="90" height="32" rx="6" fill="#334155" stroke="#64748b" stroke-width="1.2"/>
+  <text x="235" y="176" text-anchor="middle" fill="#f8fafc" font-size="11" font-weight="600">0..31 shared</text>
+
+  <rect x="284" y="156" width="416" height="32" rx="6" fill="#064e3b" stroke="#34d399" stroke-width="1.8"/>
+  <text x="492" y="176" text-anchor="middle" fill="#a7f3d0" font-size="11.5" font-weight="700">32..1055 Native Kinyarwanda "rw" (~2.36–2.57 pcs/word)</text>
+
+  <text x="724" y="176" fill="#34d399" font-size="12" font-weight="600">−40–46% pieces/word · −1.05M dead runtime params</text>
+
+  <!-- Section B: Warm-start flow -->
+  <text x="36" y="226" fill="#38bdf8" font-size="11" font-weight="700" letter-spacing="1.1">2. SURGICAL WEIGHT TRANSFER (ZERO RANDOM ENCODER RESET)</text>
+
+  <!-- Left box: v1 ckpt -->
+  <rect x="36" y="242" width="212" height="120" rx="10" fill="#1e293b" stroke="#475569" stroke-width="1.6"/>
+  <text x="142" y="276" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">v1 float32 Checkpoint</text>
+  <text x="142" y="298" text-anchor="middle" fill="#cbd5e1" font-size="11.5">full_3pass/avg.pt</text>
+  <text x="142" y="318" text-anchor="middle" fill="#94a3b8" font-size="11">574 tensors · 66.53M params</text>
+  <text x="142" y="338" text-anchor="middle" fill="#94a3b8" font-size="11">2,080-token ro-sq head</text>
+
+  <!-- Middle 3 boxes -->
+  <rect x="288" y="240" width="524" height="36" rx="8" fill="#0c2d48" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="304" y="263" fill="#e0f2fe" font-size="11.5" font-weight="600">Exact copy (567 tensors):</text>
+  <text x="464" y="263" fill="#7dd3fc" font-size="11">encoder_embed + Zapformer (60.51M) + conv + duration</text>
+
+  <rect x="288" y="284" width="524" height="36" rx="8" fill="#0f2942" stroke="#2dd4bf" stroke-width="1.5"/>
+  <text x="304" y="307" fill="#ccfbf1" font-size="11.5" font-weight="600">Language slot move:</text>
+  <text x="438" y="307" fill="#5eead4" font-size="11">lang_embed[1] → [0]  ·  lang_dec[1] → [0]  (sq → rw)</text>
+
+  <rect x="288" y="328" width="524" height="38" rx="8" fill="#2d220a" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="304" y="352" fill="#fef3c7" font-size="11.5" font-weight="600">Resize head (2,080 → 1,056):</text>
+  <text x="490" y="352" fill="#fde68a" font-size="11">copy [0..31]; avg v1 sq sub-pieces for 1,013 rw rows</text>
+
+  <!-- Arrows left -> mid -->
+  <line x1="248" y1="278" x2="286" y2="258" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="248" y1="302" x2="286" y2="302" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+  <line x1="248" y1="326" x2="286" y2="346" stroke="#64748b" stroke-width="1.6" marker-end="url(#arr)"/>
+
+  <!-- Right box: v2 ckpt -->
+  <rect x="850" y="242" width="234" height="120" rx="10" fill="#064e3b" stroke="#34d399" stroke-width="2"/>
+  <text x="967" y="276" text-anchor="middle" fill="#f8fafc" font-size="13.5" font-weight="700">v2 Warm-Start → Trained</text>
+  <text x="967" y="298" text-anchor="middle" fill="#a7f3d0" font-size="11.5">3 passes (54k) + 1.5k QAT</text>
+  <text x="967" y="318" text-anchor="middle" fill="#6ee7b7" font-size="11">64.43M total · 63.35M runtime</text>
+  <text x="967" y="338" text-anchor="middle" fill="#d1fae5" font-size="11" font-weight="600">val loss: 0.977 → 0.097 in 500 steps</text>
+
+  <!-- Arrows mid -> right -->
+  <line x1="812" y1="258" x2="848" y2="278" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-grn)"/>
+  <line x1="812" y1="302" x2="848" y2="302" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-grn)"/>
+  <line x1="812" y1="346" x2="848" y2="326" stroke="#34d399" stroke-width="1.6" marker-end="url(#arr-grn)"/>
+</svg>
